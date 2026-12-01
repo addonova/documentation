@@ -20,13 +20,16 @@ addonova/addonova/docs/*.md
 
 - `scripts/build-docs.mjs` renders the docs, validates internal links, writes
   entrypoints, runs `guchho build`, and emits `sitemap.xml`, `robots.txt`,
-  `404.html`, `search-index.json`, and the blog feed.
+  `404.html`, `search-index.json`, `llms.txt`, `llms-full.txt`, and the blog
+  feed.
 - `scripts/routes.mjs` maps files to routes: `foo/bar.md` → `/foo/bar/`,
   `dir/README.md` → `/dir/`, root `README.md` → `/docs/`.
 - `scripts/markdown.mjs` renders Markdown (markdown-it + anchor + highlight.js)
   and rewrites relative `.md` links into site routes.
 - `scripts/nav.mjs` builds the sidebar from `site.config.mjs`.
 - `scripts/validate-links.mjs` fails the build on broken links or anchors.
+- `scripts/llms.mjs` emits `llms.txt` (a section index) and `llms-full.txt`
+  (every page as Markdown) per <https://llmstxt.org/> for LLM ingestion.
 - `src/components/` holds the layout/header/footer templates; `src/site/` holds
   the home page; `src/styles/` and `src/main.js` are the shipped CSS/JS.
 
