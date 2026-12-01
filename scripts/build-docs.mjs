@@ -20,6 +20,7 @@ import { buildRouteMap, routeToFile } from './routes.mjs'
 import { renderSidebar } from './nav.mjs'
 import { validateAll } from './validate-links.mjs'
 import { buildSearchIndex } from './search-index.mjs'
+import { buildLlmsTxt, buildLlmsFullTxt } from './llms.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SRC = path.join(ROOT, 'src')
@@ -369,9 +370,11 @@ async function compose({
       ? [`<meta property="article:published_time" content="${escapeHtml(publishedTime)}" />`]
       : []
   const feedLink = `<link rel="alternate" type="application/atom+xml" title="${escapeHtml(site.name)} blog" href="${site.url}/blog/feed.xml" />`
+  const llmsLink = `<link rel="alternate" type="text/plain" title="${escapeHtml(site.name)} llms.txt" href="${site.url}/llms.txt" />`
   const seo = [
     canonical,
     feedLink,
+    llmsLink,
     `<meta property="og:site_name" content="${escapeHtml(site.name)}" />`,
     '<meta property="og:locale" content="en_US" />',
     `<meta property="og:title" content="${escapeHtml(title)}" />`,
@@ -493,6 +496,7 @@ async function main() {
         toc,
         anchors,
         hasH1,
+        markdown: content,
       })
     }
   }
@@ -696,6 +700,8 @@ async function main() {
       )
     }
 
+    await writeLlmsFiles(pages, routeMap)
+
     await writeBlogFeed(rendered)
     await write404Page()
 
@@ -734,6 +740,16 @@ async function injectJsonLd(pages) {
     }
   }
   if (injected) console.log(`json-ld: injected structured data into ${injected} page(s)`)
+}
+
+// LLM-friendly documentation (https://llmstxt.org/): a compact index plus the
+// full text of every page, written into dist/ alongside sitemap.xml.
+async function writeLlmsFiles(pages, routeMap) {
+  const llmsTxt = buildLlmsTxt({ siteConfig, pages })
+  const llmsFullTxt = buildLlmsFullTxt({ siteConfig, pages, routeMap })
+  await fs.writeFile(path.join(DIST, 'llms.txt'), llmsTxt, 'utf8')
+  await fs.writeFile(path.join(DIST, 'llms-full.txt'), llmsFullTxt, 'utf8')
+  console.log(`llms: wrote dist/llms.txt and dist/llms-full.txt (${pages.length} pages)`)
 }
 
 // Atom feed for the blog. Entries come from rendered pages under /blog/ that
